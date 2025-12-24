@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Bulk Sender - Multi Format</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            line-height: 1.6;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #25D366;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        label {
+            display: block;
+            margin: 15px 0 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        textarea, input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        textarea {
+            min-height: 150px;
+            font-family: inherit;
+        }
+        .file-info {
+            background: #e9f7fe;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        button {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background: #128C7E;
+        }
+        .status-box {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 25px 0;
+            border-left: 5px solid #25D366;
+        }
+        .instructions {
+            background: #fff8e1;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 30px;
+            font-size: 14px;
+        }
+        .format-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .format-item {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📱 WhatsApp Bulk Sender (Multi-Format)</h2>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <label>✉️ মেসেজ টেক্সট:</label>
+            <textarea name="message" placeholder="আপনার মেসেজ এখানে লিখুন... (বাংলা/ইংরেজি উভয়ই সমর্থিত)"></textarea>
+            
+            <label>📁 ফাইল আপলোড:</label>
+            <input type="file" name="csv_file" accept=".csv,.xlsx,.xls,.txt">
+            
+            <div class="file-info">
+                <strong>✅ সমর্থিত ফরম্যাট:</strong>
+                <div class="format-list">
+                    <div class="format-item">CSV (.csv)</div>
+                    <div class="format-item">Excel (.xlsx)</div>
+                    <div class="format-item">Excel (.xls)</div>
+                    <div class="format-item">Text (.txt)</div>
+                </div>
+                <p><strong>ফাইল ফরম্যেট:</strong> ফাইলে নম্বরগুলো যে কোনো কলামে থাকতে পারে। সিস্টেম স্বয়ংক্রিয়ভাবে "phone", "number", "mobile" ইত্যাদি নামের কলাম খুঁজে নেবে।</p>
+            </div>
+            
+            <button type="submit">
+                ▶ মেসেজ পাঠানো শুরু করুন
+            </button>
+        </form>
+        
+        <div class="status-box">
+            <strong>📊 স্ট্যাটাস:</strong><br>
+            <div style="margin-top: 10px;">{{ status|safe }}</div>
+        </div>
+        
+        <div class="instructions">
+            <h3>📋 ব্যবহার নির্দেশনা:</h3>
+            <ol>
+                <li><strong>প্রথমবার ব্যবহার:</strong> WhatsApp Web-এ QR কোড স্ক্যান করুন (একবারই করতে হবে)</li>
+                <li><strong>ফাইল প্রস্তুত:</strong> CSV/Excel/TXT ফাইলে ফোন নম্বরগুলো রাখুন</li>
+                <li><strong>নম্বর ফরম্যেট:</strong> 8801XXXXXXXXX অথবা 01XXXXXXXXX অথবা শুধু XXXXXXXXX</li>
+                <li><strong>লিমিট:</strong> দিনে সর্বোচ্চ ২০০ মেসেজ পাঠানো নিরাপদ</li>
+                <li><strong>ব্রেক:</strong> প্রতি ২০ মেসেজ পর ২-৩ মিনিট ব্রেক নেয় স্বয়ংক্রিয়ভাবে</li>
+            </ol>
+            
+            <h4>🎯 ফাইল উদাহরণ:</h4>
+            <p><strong>CSV/Excel:</strong></p>
+            <pre style="background: #f5f5f5; padding: 10px; border-radius: 3px;">
+phone,name,group
+8801712345678,রহিম,গ্রুপ-১
+8801812345679,করিম,গ্রুপ-২
+8801912345670,সুমন,গ্রুপ-১</pre>
+            
+            <p><strong>TXT (Text File):</strong></p>
+            <pre style="background: #f5f5f5; padding: 10px; border-radius: 3px;">
+8801712345678
+8801812345679
+8801912345670</pre>
+        </div>
+    </div>
+</body>
+</html>
